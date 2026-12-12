@@ -429,7 +429,7 @@
       <li><b>类型 / 形态 / 式样</b>：三个并列维度。「类型」按设置位置分：「门前」= 设在邮政营业场所门前（普遍服务标配），「离点式」= 远离营业场所独立设置的“野生邮筒”；「形态」按器物分：邮筒 / 邮箱；「式样」按安装方式分：立式 / 悬挂式。原文没写到的维度留空——多数表只标了类型，所以形态、式样在大部分城市是空的，不是缺数据。</li>
       <li><b>区域</b>：源文件标注了设置区域（城市 / 乡镇驻地 / 行政村 / 农村 / 景区）的才填，统一写成城区 / 乡镇 / 乡村 / 景区；未标注的留空。</li>
       <li><b>邮编</b>写在地址后面，不单占一列。</li>
-      <li><b>坐标</b>只在新疆喀什的 XLSX 附件里有，页面上不展示；结构化 JSON 里保留了经纬度，供导入地图时使用。</li>
+      <li><b>坐标</b>：部分地市（新疆多地及河南鹤壁等）原表含经纬度，页面上不直接展示；结构化 JSON 里保留了经纬度，供地图跳转与导入核验使用。</li>
       <li><b>芜湖（117 条）是人工转录</b>：源文件为三张表格截图（原始仅 420px 宽），已逐行对图抄录；原文里"江坝坝"这类重复字照原文保留。仍有少量字符受图源清晰度限制，建议与原件比对。</li>
     </ul>
 
@@ -756,10 +756,11 @@
     return '<a href="'+esc(s.url)+'" target="_blank" rel="noopener" title="'+esc(s.org+'《'+s.title+'》'+s.date+'（'+s.fmt+'）')+'">'+esc(s.label)+'</a>';
   }
   function mapLink(r){
-    // 有坐标且经查可信 → 直接按坐标定位；否则退回按地址检索（坐标存疑的不给坐标链接）
+    // 有坐标且经查可信 → 直接按坐标定位；无地址或状态占位行不显示地图按钮；否则退回按地址检索
     if(r[F.lon] && r[F.lat] && !r[F.suspect]){
       return '<a class="maplink" target="_blank" rel="noopener" href="https://uri.amap.com/marker?position='+encodeURIComponent(r[F.lon]).replace(/%2C/g,',')+','+encodeURIComponent(r[F.lat])+'&name='+encodeURIComponent(r[F.name]||'邮筒')+'">地图</a>';
     }
+    if(!r[F.addr] || r[F.addr].indexOf('（') === 0) return '';
     return '<a class="maplink" target="_blank" rel="noopener" href="https://ditu.amap.com/search?query='+encodeURIComponent(r[F.addr])+'">地图</a>';
   }
 
@@ -959,8 +960,9 @@
     countySet[r[F.prov]+'|'+r[F.city]+'|'+r[F.county]] = 1;
     usedSrc[r[F.src]] = 1;
   });
+  var realRowsCount = ROWS.filter(function(r){ return r[F.type] !== '无离点式'; }).length;
   el('stats').innerHTML = [
-    ['点位总数', ROWS.length.toLocaleString() + ' 条'],
+    ['点位总数', realRowsCount.toLocaleString() + ' 条'],
     ['覆盖省级行政区', Object.keys(tree).length + ' 个'],
     ['覆盖地级城市', cityCount + ' 个'],
     ['覆盖县级区划', Object.keys(countySet).length + ' 个'],
