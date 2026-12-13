@@ -14,36 +14,56 @@
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
       />
       <LMarker
-  v-for="marker in convertedMarkers"
-  :key="marker.id"
-  :lat-lng="[marker.lat, marker.lon]"
-  @click="() => handleMarkerClick(marker)"
->
-  <LIcon :icon-size="[size, size]" :icon-anchor="[size / 2, size / 2]" class-name="">
-    <div :style="getMarkerStyle(marker)" />
-  </LIcon>
-</LMarker>
+        v-for="marker in convertedMarkers"
+        :key="marker.id"
+        :lat-lng="[marker.lat, marker.lon]"
+        @click="() => handleMarkerClick(marker)"
+      >
+        <LIcon
+          :icon-size="getMarkerIconSize(marker.id)"
+          :icon-anchor="getMarkerIconAnchor(marker.id)"
+          :popup-anchor="[0, -10]"
+          class-name=""
+        >
+          <div
+            :style="
+              getStatusDotStyle(marker.status, isMarkerSelected(marker.id))
+            "
+          />
+        </LIcon>
+      </LMarker>
+      <LMarker
+        v-if="selectionMarker"
+        :lat-lng="[selectionMarker.lat, selectionMarker.lon]"
+      >
+        <LIcon :icon-size="[18, 18]" :icon-anchor="[9, 9]" class-name="">
+          <div
+            style="
+              width: 18px;
+              height: 18px;
+              border-radius: 50%;
+              background: #ef4444;
+              border: 3px solid #ffffff;
+              box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+              box-sizing: border-box;
+            "
+          />
+        </LIcon>
+      </LMarker>
     </LMap>
   </div>
 </template>
 
-<script setup lang="ts">
-import "leaflet/dist/leaflet.css";
 import {
   LMap,
   LTileLayer,
   LMarker,
+  LIcon,
   LControlLayers,
   LControl,
 } from "@vue-leaflet/vue-leaflet";
 import { ref, onMounted, watch, computed } from "vue";
-import type {
-  LatLngExpression,
-  LeafletMouseEvent,
-  Icon,
-  IconOptions,
-} from "leaflet";
-import { divIcon } from "leaflet";
+import type { LatLngExpression, LeafletMouseEvent } from "leaflet";
 import { convertCoordinatesByCountry } from "~/utils/coordinateConverter";
 
 interface Marker {
@@ -62,31 +82,11 @@ const STATUS_COLORS: Record<number, string> = {
   3: "#ef4444", // discarded → red
 };
 
-const getStatusIcon = (
-  status?: number | null,
-  isSelected = false,
-): Icon<IconOptions> => {
-  const color =
-    status != null && status in STATUS_COLORS
-      ? STATUS_COLORS[status]
-      : "#808080";
-  const size = isSelected ? 20 : 14;
-  const border = isSelected
-    ? "3px solid #ffffff"
-    : "2px solid rgba(255,255,255,0.8)";
-  return divIcon({
-    html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color};border:${border};box-shadow:0 1px 4px rgba(0,0,0,0.4);box-sizing:border-box;"></div>`,
-    className: "",
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
-    popupAnchor: [0, -10],
-  }) as unknown as Icon<IconOptions>;
-};
-
 const props = defineProps<{
   markers?: Marker[];
   enableSelection?: boolean;
   selected?: { lat: number; lon: number } | null;
+  selectedMarkerId?: string | null;
 }>();
 
 const emit = defineEmits<{
@@ -96,7 +96,45 @@ const emit = defineEmits<{
 
 const zoom = ref(13);
 const mapRef = ref();
-const selectedMarkerId = ref<string | null>(null);
+const internalSelectedMarkerId = ref<string | null>(null);
+
+const activeSelectedMarkerId = computed(() =>
+  props.selectedMarkerId !== undefined
+    ? props.selectedMarkerId
+    : internalSelectedMarkerId.value,
+);
+
+const isMarkerSelected = (id: string) => activeSelectedMarkerId.value === id;
+
+const getMarkerIconSize = (id: string): [number, number] => {
+  const size = isMarkerSelected(id) ? 20 : 14;
+  return [size, size];
+};
+
+const getMarkerIconAnchor = (id: string): [number, number] => {
+  const half = isMarkerSelected(id) ? 10 : 7;
+  return [half, half];
+};
+
+const getStatusDotStyle = (status?: number | null, isSelected = false) => {
+  const color =
+    status != null && status in STATUS_COLORS
+      ? STATUS_COLORS[status]
+      : "#808080";
+  const size = isSelected ? 20 : 14;
+  const border = isSelected
+    ? "3px solid #ffffff"
+    : "2px solid rgba(255,255,255,0.8)";
+  return {
+    width: `${size}px`,
+    height: `${size}px`,
+    borderRadius: "50%",
+    background: color,
+    border,
+    boxShadow: "0 1px 4px rgba(0,0,0,0.4)",
+    boxSizing: "border-box" as const,
+  };
+};
 
 // Default center (London)
 const center = ref<[number, number]>([51.505, -0.09]);
@@ -148,7 +186,7 @@ const handleMapClick = (event: LeafletMouseEvent) => {
 };
 
 const handleMarkerClick = (marker: Marker) => {
-  selectedMarkerId.value = marker.id;
+  internalSelectedMarkerId.value = marker.id;
   emit("markerSelect", marker);
 };
 
