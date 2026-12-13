@@ -384,21 +384,23 @@ watch(
                     formatDateTime(selectedPost.lastConfirmedAt) ||
                     formatDateTime(selectedPost.createdAt) ||
                     "—"
-                  }}</span>
-                </div>
-                <div
-                  v-if="!selectedIsKiosk"
-                  class="flex items-center justify-between gap-3"
+               <p class="mt-2 whitespace-pre-line text-sm text-slate-100">
+                <template
+                  v-for="(segment, index) in selectedDescriptionSegments"
+                  :key="index"
                 >
-                  <span class="text-slate-400">{{ $t("details.zip") }}</span>
-                  <span>{{ selectedPost.zipcode }}</span>
-                </div>
-                <div
-                  v-if="!selectedIsKiosk"
-                  class="flex items-center justify-between gap-3"
-                >
-                  <span class="text-slate-400">{{
-                    $t("details.pickupTime")
+                  <a
+                    v-if="segment.type === 'link'"
+                    :href="segment.href"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-blue-400 underline hover:text-blue-300"
+                  >
+                    {{ segment.label }}
+                  </a>
+                  <span v-else>{{ segment.content }}</span>
+                </template>
+              </p>
                   }}</span>
                   <span>{{
                     formatOptional(selectedPost.pickupTime) || "—"
