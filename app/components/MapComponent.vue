@@ -14,13 +14,15 @@
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
       />
       <LMarker
-        v-for="marker in convertedMarkers"
-        :key="marker.id"
-        :lat-lng="[marker.lat, marker.lon]"
-        :icon="getStatusIcon(marker.status, marker.id === selectedMarkerId)"
-        @click="() => handleMarkerClick(marker)"
-      >
-      </LMarker>
+  v-for="marker in convertedMarkers"
+  :key="marker.id"
+  :lat-lng="[marker.lat, marker.lon]"
+  @click="() => handleMarkerClick(marker)"
+>
+  <LIcon :icon-size="[size, size]" :icon-anchor="[size / 2, size / 2]" class-name="">
+    <div :style="getMarkerStyle(marker)" />
+  </LIcon>
+</LMarker>
     </LMap>
   </div>
 </template>
