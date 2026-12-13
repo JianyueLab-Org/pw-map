@@ -48,12 +48,6 @@ const parseDescriptionSegments = (text: string): DescriptionSegment[] => {
   return segments;
 };
 
-const selectedDescriptionSegments = computed(() =>
-  selectedPost.value
-    ? parseDescriptionSegments(selectedPost.value.description)
-    : [],
-);
-
 const {
   data: posts,
   pending,
@@ -145,6 +139,12 @@ const selectedIsKiosk = computed(
   () => normalizeType(selectedPost.value?.type) === "kiosk",
 );
 
+const selectedDescriptionSegments = computed(() =>
+  selectedPost.value
+    ? parseDescriptionSegments(selectedPost.value.description)
+    : [],
+);
+  
 const handleMarkerSelect = (marker: { id: string }) => {
   selectedPostId.value = marker.id;
 };
