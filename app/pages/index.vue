@@ -384,20 +384,22 @@ watch(
               >
                 {{ $t("details.description") }}
               </p>
-              <p class="mt-2 whitespace-pre-line text-sm text-slate-100">
-  <template
-    v-for="(segment, index) in selectedDescriptionSegments"
-    :key="index"
-  >
-    <a
-      v-if="segment.type === 'link'"
-      :href="segment.href"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="text-blue-400 underline hover:text-blue-300"
-    >{{ segment.label }}</a>
-    <span v-else>{{ segment.content }}</span>
-  </template>
+             <p class="mt-2 whitespace-pre-line text-sm text-slate-100">
+                <template
+                  v-for="(segment, index) in selectedDescriptionSegments"
+                  :key="index"
+                >
+                  <a
+                    v-if="segment.type === 'link'"
+                    :href="segment.href"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-blue-400 underline hover:text-blue-300"
+                  >
+                    {{ segment.label }}
+                  </a>
+                  <span v-else>{{ segment.content }}</span>
+                </template>
               </p>
             </div>
 
