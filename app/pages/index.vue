@@ -144,7 +144,7 @@ const selectedDescriptionSegments = computed(() =>
     ? parseDescriptionSegments(selectedPost.value.description)
     : [],
 );
-  
+
 const handleMarkerSelect = (marker: { id: string }) => {
   selectedPostId.value = marker.id;
 };
@@ -384,7 +384,7 @@ watch(
               >
                 {{ $t("details.description") }}
               </p>
-             <p class="mt-2 whitespace-pre-line text-sm text-slate-100">
+              <p class="mt-2 whitespace-pre-line text-sm text-slate-100">
                 <template
                   v-for="(segment, index) in selectedDescriptionSegments"
                   :key="index"
