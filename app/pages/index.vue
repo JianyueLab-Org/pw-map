@@ -19,6 +19,35 @@ type Post = {
   lon: number;
 };
 
+type DescriptionSegment =
+  | { type: "text"; content: string }
+  | { type: "link"; label: string; href: string };
+
+const parseDescriptionSegments = (text: string): DescriptionSegment[] => {
+  const segments: DescriptionSegment[] = [];
+  const regex = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g;
+  let lastIndex = 0;
+
+  for (const match of text.matchAll(regex)) {
+    const index = match.index ?? 0;
+    if (index > lastIndex) {
+      segments.push({ type: "text", content: text.slice(lastIndex, index) });
+    }
+    segments.push({
+      type: "link",
+      label: match[1] ?? "",
+      href: match[2] ?? "",
+    });
+    lastIndex = index + match[0].length;
+  }
+
+  if (lastIndex < text.length) {
+    segments.push({ type: "text", content: text.slice(lastIndex) });
+  }
+
+  return segments;
+};
+
 const {
   data: posts,
   pending,
@@ -108,6 +137,12 @@ const selectedPost = computed(() => {
 
 const selectedIsKiosk = computed(
   () => normalizeType(selectedPost.value?.type) === "kiosk",
+);
+
+const selectedDescriptionSegments = computed(() =>
+  selectedPost.value
+    ? parseDescriptionSegments(selectedPost.value.description)
+    : [],
 );
 
 const handleMarkerSelect = (marker: { id: string }) => {
@@ -349,8 +384,22 @@ watch(
               >
                 {{ $t("details.description") }}
               </p>
-              <p class="mt-2 text-sm text-slate-100">
-                {{ selectedPost.description }}
+              <p class="mt-2 whitespace-pre-line text-sm text-slate-100">
+                <template
+                  v-for="(segment, index) in selectedDescriptionSegments"
+                  :key="index"
+                >
+                  <a
+                    v-if="segment.type === 'link'"
+                    :href="segment.href"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-blue-400 underline hover:text-blue-300"
+                  >
+                    {{ segment.label }}
+                  </a>
+                  <span v-else>{{ segment.content }}</span>
+                </template>
               </p>
             </div>
 
